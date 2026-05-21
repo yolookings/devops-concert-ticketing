@@ -38,3 +38,9 @@ vault_pass.txt
 # k6 Load Testing
 k6-report.json
 k6-summary.html
+
+# Antigravity CLI / Assistant Metadata
+.antigravitycli/
+
+# Terraform plan binary files
+*.binary

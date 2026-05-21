@@ -20,10 +20,16 @@ variable "location" {
   default     = "eastus"
 }
 
-variable "vm_size" {
+variable "vm_size_lb" {
   type        = string
-  description = "Compute capability size for the worker and load balancer VMs."
-  default     = "Standard_B2s" # Cost-effective size featuring 2 vCPUs & 4GB RAM
+  description = "Compute size specifically for the public-facing Load Balancer VM."
+  default     = "Standard_B2s_v2"
+}
+
+variable "vm_size_worker" {
+  type        = string
+  description = "Compute size for Frontend and Backend worker nodes to optimize cores."
+  default     = "Standard_B2s_v2"
 }
 
 variable "admin_username" {

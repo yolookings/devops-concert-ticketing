@@ -9,8 +9,8 @@ WORKDIR /app
 # Copy package configurations
 COPY package*.json ./
 
-# Install packages with strict dependency locking
-RUN npm ci
+# Install packages
+RUN npm install
 
 # Copy source code and config files
 COPY . .

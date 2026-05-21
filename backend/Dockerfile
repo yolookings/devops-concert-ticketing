@@ -9,8 +9,8 @@ WORKDIR /usr/src/app
 # Copy dependency definition
 COPY package*.json ./
 
-# Install development dependencies to allow building or linting if needed
-RUN npm ci
+# Install Package
+RUN npm install
 
 # Copy application files
 COPY . .
@@ -29,7 +29,8 @@ WORKDIR /usr/src/app
 
 # Copy only production dependencies to save space and reduce vulnerabilities
 COPY package*.json ./
-RUN npm ci --only=production
+# RUN npm ci --only=production
+RUN npm install --omit=dev
 
 # Copy application source code
 COPY --from=builder /usr/src/app/server.js ./server.js

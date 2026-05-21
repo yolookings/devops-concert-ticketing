@@ -291,26 +291,10 @@ function App() {
 
               <div className="server-node">
                 <div className="server-header">
-                  <span className="server-name">frontend-02</span>
-                  <span className="status-dot active"></span>
-                </div>
-                <span className="server-meta">IP: 10.0.2.5 | Port 80</span>
-              </div>
-
-              <div className="server-node">
-                <div className="server-header">
                   <span className="server-name">backend-01</span>
                   <span className="status-dot active"></span>
                 </div>
                 <span className="server-meta">IP: 10.0.3.4 | Port 3000</span>
-              </div>
-
-              <div className="server-node">
-                <div className="server-header">
-                  <span className="server-name">backend-02</span>
-                  <span className="status-dot active"></span>
-                </div>
-                <span className="server-meta">IP: 10.0.3.5 | Port 3000</span>
               </div>
             </div>
 

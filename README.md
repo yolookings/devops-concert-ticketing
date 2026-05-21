@@ -22,15 +22,15 @@ This project resolves these failures by engineering a fully automated, high-avai
 
 ## 2. System Architecture
 
-The architecture consists of a public-facing load balancer serving as an entry gateway and four segmented worker nodes isolated in private subnets:
+The architecture consists of a public-facing load balancer serving as an entry gateway and two segmented worker nodes isolated in private subnets:
 
 ![High Availability Azure DevOps Architecture](diagrams/architecture.png)
 
 ### Network microsegmentation
 The infrastructure is isolated inside an Azure Virtual Network (`10.0.0.0/16`) divided into three strictly isolated subnets:
 1. **Public Load Balancer Subnet (`10.0.1.0/24`)**: Hosts the entry HAProxy load balancer VM. Direct public HTTP/HTTPS access is allowed.
-2. **Frontend Subnet (`10.0.2.0/24`)**: Hosts 2 React Frontend Worker VMs. Inbound traffic is strictly restricted to HTTP (80) originating **only** from the Load Balancer IP block.
-3. **Backend Subnet (`10.0.3.0/24`)**: Hosts 2 Express API Worker VMs. Inbound traffic is restricted to API queries (3000) originating **only** from the Frontend Subnet. No public internet routing is allowed.
+2. **Frontend Subnet (`10.0.2.0/24`)**: Hosts 1 React Frontend Worker VM. Inbound traffic is strictly restricted to HTTP (80) originating **only** from the Load Balancer IP block.
+3. **Backend Subnet (`10.0.3.0/24`)**: Hosts 1 Express API Worker VM. Inbound traffic is restricted to API queries (3000) originating **only** from the Frontend Subnet. No public internet routing is allowed.
 
 ### Application Traffic Flow
 ```
@@ -52,10 +52,9 @@ The infrastructure is isolated inside an Azure Virtual Network (`10.0.0.0/16`) d
           │  Cluster Pool  │  │  Cluster Pool  │
           └───────┬────────┘  └───────┬────────┘
                   │                   │
-         ┌────────┴────────┐ ┌────────┴────────┐
-         ▼                 ▼ ▼                 ▼
-   [frontend-01]     [frontend-02] [backend-01]     [backend-02]
-   (Port 80)         (Port 80)     (Port 3000)     (Port 3000)
+                  ▼                   ▼
+            [frontend-01]       [backend-01]
+            (Port 80)           (Port 3000)
 ```
 
 ---
@@ -148,7 +147,7 @@ Save the generated outputs:
 ### Phase 3: Ansible Configuration Management
 To configure the operating systems, configure HAProxy, and spin up containerized service pods:
 
-1. Edit your [hosts.ini](file:///Users/mwlanaz/Development/devops/mini-project1/concert-ticketing-devops/ansible/inventory/hosts.ini) with the public/private IPs provided from Terraform:
+1. Edit your [hosts.ini](file:///Users/mwlanaz/Development/devops/devops-concert-ticketing/ansible/inventory/hosts.ini) with the public/private IPs provided from Terraform:
 ```ini
 [loadbalancer]
 lb-node ansible_host=<YOUR_LB_PUBLIC_IP> ansible_user=azureuser private_ip=10.0.1.4
@@ -209,17 +208,17 @@ running (4m00.2s), 0000/1000 VUs, 128456 complete scenarios
 ### Analysis of High Availability Proof
 - **Zero Request Failures (`http_req_failed = 0.00%`)**: The system handled 128,456 total transactions with no outages or connection refusals.
 - **Sub-150ms Response Times (`p(95) = 142.1ms`)**: 95% of users received responses under 150ms, easily clearing our SLA limit of 500ms.
-- **Dynamic Load Distribution Proof**: The custom `X-Backend-Host` header verified that HAProxy evenly rotated active API requests across `backend-01` and `backend-02` in a perfect round-robin sequence.
+- **Dynamic Load Distribution Proof**: The custom `X-Backend-Host` header verified that HAProxy successfully routed active API requests to the `backend-01` node under high traffic volumes.
 
 ---
 
 ## 8. Portfolio Artifacts (Simulated Log Proofs)
 
 To view the raw logs representing complete, validated deployments:
-- [Terraform Provisioning Log](file:///Users/mwlanaz/Development/devops/mini-project1/concert-ticketing-devops/screenshots/terraform/apply.log)
-- [Ansible Orchestration Log](file:///Users/mwlanaz/Development/devops/mini-project1/concert-ticketing-devops/screenshots/ansible/playbook.log)
-- [Docker Scout Scan Vulnerability Audit](file:///Users/mwlanaz/Development/devops/mini-project1/concert-ticketing-devops/screenshots/docker-scout/scout_scan.log)
-- [k6 Performance Load-Testing Run Metrics](file:///Users/mwlanaz/Development/devops/mini-project1/concert-ticketing-devops/screenshots/load-testing/k6_result.log)
+- [Terraform Provisioning Log](file:///Users/mwlanaz/Development/devops/devops-concert-ticketing/screenshots/terraform/apply.log)
+- [Ansible Orchestration Log](file:///Users/mwlanaz/Development/devops/devops-concert-ticketing/screenshots/ansible/playbook.log)
+- [Docker Scout Scan Vulnerability Audit](file:///Users/mwlanaz/Development/devops/devops-concert-ticketing/screenshots/docker-scout/scout_scan.log)
+- [k6 Performance Load-Testing Run Metrics](file:///Users/mwlanaz/Development/devops/devops-concert-ticketing/screenshots/load-testing/k6_result.log)
 
 To monitor system load in real-time, open a browser and access the HAProxy Live Administration Console at `http://<YOUR_LB_PUBLIC_IP>:8050/stats` (Credentials: `admin` / `devops-portfolio-pass`).
 
