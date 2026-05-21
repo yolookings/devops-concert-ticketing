@@ -1,0 +1,25 @@
+---
+# ==========================================
+# Orchestration: Worker Nodes Setup (Apps)
+# ==========================================
+
+# 1. Apply Docker Common setup on all worker nodes
+- name: Prepare Container Engines on all Workers
+  hosts: workers
+  become: yes
+  roles:
+    - docker
+
+# 2. Deploy Frontend containers to Frontend servers
+- name: Deploy React Frontend cluster containers
+  hosts: frontend
+  become: yes
+  roles:
+    - frontend
+
+# 3. Deploy Backend API containers to Backend servers
+- name: Deploy Node Express API cluster containers
+  hosts: backend
+  become: yes
+  roles:
+    - backend

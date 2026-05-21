@@ -1,0 +1,26 @@
+---
+# ==========================================
+# Task: Provision & Run Frontend Application
+# ==========================================
+
+- name: Create Frontend application deployment directory
+  file:
+    path: /opt/concert-ticketing/frontend
+    state: directory
+    owner: "{{ ansible_user | default('azureuser') }}"
+    group: docker
+    mode: '0775'
+
+- name: Generate Frontend Docker Compose manifest
+  template:
+    src: docker-compose.yml.j2
+    dest: /opt/concert-ticketing/frontend/docker-compose.yml
+    owner: "{{ ansible_user | default('azureuser') }}"
+    group: docker
+    mode: '0664'
+
+- name: Launch Frontend Docker Container via Compose
+  community.docker.docker_compose_v2:
+    project_src: /opt/concert-ticketing/frontend
+    state: present
+    recreate: always

@@ -1,0 +1,26 @@
+---
+# ==========================================
+# Task: Provision & Run Backend API Cluster
+# ==========================================
+
+- name: Create Backend application deployment directory
+  file:
+    path: /opt/concert-ticketing/backend
+    state: directory
+    owner: "{{ ansible_user | default('azureuser') }}"
+    group: docker
+    mode: '0775'
+
+- name: Generate Backend Docker Compose manifest
+  template:
+    src: docker-compose.yml.j2
+    dest: /opt/concert-ticketing/backend/docker-compose.yml
+    owner: "{{ ansible_user | default('azureuser') }}"
+    group: docker
+    mode: '0664'
+
+- name: Launch Backend API Container via Compose
+  community.docker.docker_compose_v2:
+    project_src: /opt/concert-ticketing/backend
+    state: present
+    recreate: always

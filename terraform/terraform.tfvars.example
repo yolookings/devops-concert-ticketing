@@ -1,0 +1,16 @@
+# ==========================================
+# Example Terraform Input Configurations
+# ==========================================
+
+# Rename this file to 'terraform.tfvars' to supply variables automatically
+
+project_name = "concert-ticketing"
+environment  = "production"
+location     = "eastus"
+
+# Select B2s for normal testing (2 vCPUs, 4GB RAM). Choose Standard_B1s to reduce pricing
+vm_size        = "Standard_B2s"
+admin_username = "azureuser"
+
+# Paste your actual public SSH key below (e.g. cat ~/.ssh/id_rsa.pub)
+ssh_public_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDCB5o... portfolio-key-placeholder"

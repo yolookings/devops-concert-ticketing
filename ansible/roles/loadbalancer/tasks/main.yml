@@ -1,0 +1,31 @@
+---
+# ==========================================
+# Task: Install & Configure HAProxy Load Balancer
+# ==========================================
+
+- name: Update APT package cache
+  apt:
+    update_cache: yes
+
+- name: Install HAProxy reverse proxy load balancer
+  apt:
+    name: haproxy
+    state: present
+
+- name: Generate HAProxy system configuration
+  template:
+    src: haproxy.cfg.j2
+    dest: /etc/haproxy/haproxy.cfg
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart HAProxy
+
+- name: Enforce HAProxy service is enabled and active
+  service:
+    name: haproxy
+    state: started
+    enabled: yes
+
+# Handlers block definition
+# (Triggered when configuration changes to guarantee no manual reboots)

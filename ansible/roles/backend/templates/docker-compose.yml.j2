@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  backend:
+    image: mwlanaz/concert-ticketing-backend:latest
+    container_name: ticket-war-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - HOSTNAME={{ inventory_hostname }}
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,10 @@
+---
+# ==========================================
+# Orchestration: Load Balancer Node Setup
+# ==========================================
+
+- name: Deploy and Configure HAProxy Load Balancer
+  hosts: loadbalancer
+  become: yes
+  roles:
+    - loadbalancer

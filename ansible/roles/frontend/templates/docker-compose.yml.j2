@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  frontend:
+    image: mwlanaz/concert-ticketing-frontend:latest
+    container_name: ticket-war-frontend
+    ports:
+      - "80:80"
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
