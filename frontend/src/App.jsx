@@ -10,7 +10,8 @@ function App() {
     { id: 2, text: "HAProxy load balancer active - Round Robin distribution", time: "22:45:12" },
     { id: 3, text: "User ticket booking session initialized", time: "22:45:15" },
   ])
-  const [apiStatus, setApiStatus] = useState("Connected")
+  const [apiStatus, setApiStatus] = useState("Connecting...")
+  const [apiPrefix, setApiPrefix] = useState('/api')
   const [lastServer, setLastServer] = useState("backend-01")
   const [bookingMessage, setBookingMessage] = useState(null)
   const [isBooking, setIsBooking] = useState(false)
@@ -40,24 +41,45 @@ function App() {
       })
     }, 4500)
 
-    // Check actual backend API status on mount
-    fetch('/api/health')
-      .then(res => {
-        // Look for custom backend hostname header if HAProxy serves it
-        const hostHeader = res.headers.get('X-Backend-Host') || res.headers.get('Server')
-        if (hostHeader) {
-          setLastServer(hostHeader)
+    // Adaptive API check
+    const checkApi = async () => {
+      // 1. Try standard VM/HAProxy /api path
+      try {
+        const res = await fetch('/api/health')
+        if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+          const data = await res.json()
+          setApiPrefix('/api')
+          setApiStatus("Connected")
+          const hostHeader = res.headers.get('X-Backend-Host') || res.headers.get('Server')
+          if (hostHeader) setLastServer(hostHeader)
+          if (data.hostname) setLastServer(data.hostname)
+          return
         }
-        return res.json()
-      })
-      .then(data => {
-        setApiStatus("Connected")
-        if (data.hostname) setLastServer(data.hostname)
-      })
-      .catch(err => {
-        console.log("No real backend found yet, simulating HA state", err)
-        setApiStatus("Connected (Simulated)")
-      })
+      } catch (err) {
+        console.log("Direct /api/health not available", err)
+      }
+
+      // 2. Try Vercel Services /_/backend/api prefix
+      try {
+        const res = await fetch('/_/backend/api/health')
+        if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+          const data = await res.json()
+          setApiPrefix('/_/backend/api')
+          setApiStatus("Connected")
+          const hostHeader = res.headers.get('X-Backend-Host') || res.headers.get('Server')
+          if (hostHeader) setLastServer(hostHeader)
+          if (data.hostname) setLastServer(data.hostname)
+          return
+        }
+      } catch (err) {
+        console.log("Vercel /_/backend/api/health not available", err)
+      }
+
+      // 3. Fallback to simulation mode if both fail
+      setApiStatus("Connected (Simulated)")
+    }
+
+    checkApi()
 
     return () => {
       clearInterval(userInterval)
@@ -92,8 +114,8 @@ function App() {
     setBookingLogs(logs => [initLog, ...logs.slice(0, 10)])
 
     try {
-      // Direct call to path-based backend route
-      const response = await fetch('/api/book', {
+      // Call to resolved path-based backend route
+      const response = await fetch(`${apiPrefix}/book`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ seats: selectedSeats })
